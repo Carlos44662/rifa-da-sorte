@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus números</title>
+<meta name="theme-color" content="#08472e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc23d'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%2308472e'%3E%23%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/config.js"></script>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifas</span></a>
+  <nav><a href="/">Rifas</a></nav>
+</div></header>
+<main>
+<section class="estreito titulo-pagina">
+  <h1>Meus números</h1>
+  <p class="dica" style="font-size:1rem">Digite o WhatsApp usado na compra para ver todos os números já pagos.</p>
+  <form id="form" class="cartao cartao-corpo" style="display:flex;gap:10px;align-items:end;margin-top:14px">
+    <div style="flex:1"><label for="tel">WhatsApp</label><input id="tel" type="tel" placeholder="(31) 99999-9999" required></div>
+    <button class="btn btn-verde">Buscar</button>
+  </form>
+</section>
+<section class="estreito" style="padding:18px 0 50px"><div id="res"></div></section>
+</main>
+<footer class="rodape"><div class="wrap">
+  <p><span data-nome-site></span> · Pagamentos processados pelo Mercado Pago via Pix</p>
+  <p id="suporte"></p>
+</div></footer>
+<script type="module">
+import { api, esc, $, int, fmtNum, dataHoraBR, linkRifa, mascaraTelefone, aviso, montarCabecalho } from "/js/app.js";
+montarCabecalho();
+mascaraTelefone($("#tel"));
+try { const s = JSON.parse(localStorage.getItem("comprador") || "{}"); if (s.tel) $("#tel").value = s.tel; } catch {}
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const tel = $("#tel").value.replace(/\D/g, "");
+  if (!/^\d{10,11}$/.test(tel)) return aviso("Informe o WhatsApp com DDD.");
+  $("#res").innerHTML = `<div class="carregando">Buscando…</div>`;
+  try {
+    const lista = await api.meusNumeros(tel);
+    $("#res").innerHTML = lista.length ? `<div class="cartao cartao-corpo">${lista.map((c) => `
+      <div class="compra-item"><h3 style="margin:0"><a href="${linkRifa(c.rifa_slug)}">${esc(c.rifa_titulo)}</a></h3>
+        <div class="dica">${int(c.numeros?.length || 0)} números · pago em ${dataHoraBR(c.pago_em)}</div>
+        <div class="numeros">${(c.numeros || []).map((n) => `<span class="num">${fmtNum(n, c.total_numeros)}</span>`).join("")}</div></div>`).join("")}</div>`
+      : `<div class="vazio">Nenhuma compra paga encontrada para este número.</div>`;
+  } catch (err) { $("#res").innerHTML = ""; aviso(err.message); }
+});
+</script>
+</body>
+</html>

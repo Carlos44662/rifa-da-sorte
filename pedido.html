@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagamento</title>
+<meta name="theme-color" content="#08472e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc23d'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%2308472e'%3E%23%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/config.js"></script>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifas</span></a>
+  <nav><a href="/meus-numeros.html">Meus números</a></nav>
+</div></header>
+<main>
+<div class="estreito pix" id="conteudo"><div class="carregando">Carregando pedido…</div></div>
+</main>
+<footer class="rodape"><div class="wrap">
+  <p><span data-nome-site></span> · Pagamentos processados pelo Mercado Pago via Pix</p>
+  <p id="suporte"></p>
+</div></footer>
+<script type="module">
+import { api, brl, int, esc, $, fmtNum, idPedido, linkRifa, aviso, montarCabecalho } from "/js/app.js";
+montarCabecalho();
+const id = idPedido();
+let timerPoll, timerRelogio;
+
+const check = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>`;
+
+function telaPago(p) {
+  clearInterval(timerPoll); clearInterval(timerRelogio);
+  $("#conteudo").innerHTML = `<div class="cartao pix-caixa">
+    <div class="sucesso-icone">${check}</div>
+    <h1>Pagamento confirmado!</h1>
+    <p>Boa sorte! Estes são seus <b>${int(p.quantidade)}</b> números da rifa <b>${esc(p.rifa_titulo)}</b>:</p>
+    <div class="numeros">${(p.numeros || []).map((n) => `<span class="num">${fmtNum(n, p.total_numeros)}</span>`).join("")}</div>
+    <p class="dica">Você pode consultar de novo quando quiser em <a href="/meus-numeros.html">Meus números</a>, usando seu WhatsApp. Guarde também o link desta página.</p>
+    <a class="btn btn-claro" href="${linkRifa(p.rifa_slug)}">Voltar para a rifa</a>
+  </div>`;
+}
+
+function telaFim(p, titulo, texto) {
+  clearInterval(timerPoll); clearInterval(timerRelogio);
+  $("#conteudo").innerHTML = `<div class="cartao pix-caixa"><h1>${titulo}</h1><p>${texto}</p>
+    ${p ? `<a class="btn" href="${linkRifa(p.rifa_slug)}">Comprar novamente</a>` : `<a class="btn" href="/">Ver rifas</a>`}</div>`;
+}
+
+function telaPix(p) {
+  $("#conteudo").innerHTML = `<div class="cartao pix-caixa">
+    <h1>Pague com Pix</h1>
+    <p>${int(p.quantidade)} números · <b>${brl(p.valor_total)}</b><br><span class="dica">${esc(p.rifa_titulo)}</span></p>
+    <div class="cronometro">Reserva expira em <b id="relogio">--:--</b></div>
+    ${p.pix_qr_base64 ? `<div class="qr"><img alt="QR Code Pix" src="data:image/png;base64,${p.pix_qr_base64}"></div>` : ""}
+    <label for="cc" style="text-align:left">Pix copia e cola</label>
+    <div class="copia"><input id="cc" readonly value="${esc(p.pix_copia_cola || "")}"><button class="btn btn-verde btn-pequeno" id="copiar">Copiar</button></div>
+    <div class="aguardando"><span class="pulso"></span>Aguardando pagamento…</div>
+    <ol class="passos">
+      <li>Abra o app do seu banco e escolha pagar com Pix.</li>
+      <li>Escaneie o QR Code ou use o “copia e cola”.</li>
+      <li>Volte aqui: a confirmação aparece sozinha em poucos segundos.</li>
+    </ol>
+  </div>`;
+  $("#copiar").onclick = async () => {
+    const cc = $("#cc");
+    try { await navigator.clipboard.writeText(cc.value); } catch { cc.select(); document.execCommand("copy"); }
+    aviso("Código Pix copiado!", "ok");
+  };
+  const fim = new Date(p.expira_em).getTime();
+  const tick = () => {
+    const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+    $("#relogio").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+  tick(); timerRelogio = setInterval(tick, 1000);
+}
+
+async function atualizar(verificar) {
+  if (verificar) await api.verificar(id).catch(() => {});
+  const p = await api.consultarPedido(id);
+  if (!p) return telaFim(null, "Pedido não encontrado", "Confira o link ou faça uma nova compra.");
+  if (p.status === "pago") return telaPago(p);
+  if (p.status === "pago_sem_numeros") return telaFim(p, "Pagamento recebido fora do prazo", "Seu Pix chegou depois que a reserva venceu e os números acabaram. Entre em contato com a organização para receber o estorno.");
+  if (p.status === "expirado") return telaFim(p, "O prazo acabou", "A reserva venceu antes do pagamento e os números foram liberados.");
+  if (p.status === "cancelado") return telaFim(p, "Pagamento cancelado", "Este Pix não está mais válido.");
+  if (!$("#relogio")) telaPix(p);
+  if (Date.now() > new Date(p.expira_em).getTime() + 150000) return telaFim(p, "O prazo acabou", "A reserva venceu antes do pagamento e os números foram liberados.");
+}
+
+if (!id) telaFim(null, "Pedido não encontrado", "Confira o link.");
+else {
+  await atualizar(false);
+  if ($("#relogio")) {
+    timerPoll = setInterval(() => !document.hidden && atualizar(true), 5000);
+    document.addEventListener("visibilitychange", () => !document.hidden && $("#relogio") && atualizar(true));
+  }
+}
+</script>
+</body>
+</html>

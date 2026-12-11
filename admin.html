@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Rifas</title>
+<meta name="theme-color" content="#08472e">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/config.js"></script>
+<style>
+  body { background-image: none; }
+  .painel-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 30px 0 18px; flex-wrap: wrap; }
+  .painel-topo h1 { font-size: 2rem; margin: 0; }
+  .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi { padding: 16px 18px; }
+  .kpi b { display: block; font-family: var(--fonte-titulo); font-size: 1.7rem; }
+  .kpi span { color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
+  .linha-rifa { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 18px 20px; align-items: center; margin-bottom: 12px; }
+  .linha-rifa h3 { margin: 0 0 4px; font-size: 1.2rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .88rem; color: var(--tinta-2); margin: 6px 0 10px; }
+  .meta b { color: var(--tinta); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .etq { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 99px; vertical-align: middle; margin-left: 6px; }
+  .etq.ativa { background: #d7f2e3; color: var(--verde-escuro); } .etq.rascunho { background: #eee; color: #555; }
+  .etq.pausada { background: #fff1cc; color: #7a5600; } .etq.encerrada { background: var(--tinta); color: #fff; }
+  .etq.pago { background: #d7f2e3; color: var(--verde-escuro); } .etq.pendente { background: #fff1cc; color: #7a5600; }
+  .etq.expirado, .etq.cancelado { background: #eee; color: #666; } .etq.pago_sem_numeros { background: #ffd9d1; color: var(--erro); }
+  dialog { border: 0; border-radius: 20px; padding: 0; width: min(720px, 100% - 24px); max-height: calc(100vh - 40px); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(20,18,14,.55); }
+  .dlg-topo { position: sticky; top: 0; background: #fff; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--linha); }
+  .dlg-topo h2 { margin: 0; font-size: 1.4rem; }
+  .dlg-corpo { padding: 20px 22px; }
+  .dlg-rodape { position: sticky; bottom: 0; background: #fff; padding: 14px 22px; border-top: 1px solid var(--linha); display: flex; justify-content: flex-end; gap: 10px; }
+  .fechar { background: none; border: 0; font-size: 1.8rem; cursor: pointer; line-height: 1; color: var(--tinta-2); }
+  .grupo { border: 1px solid var(--linha); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .grupo legend { font-weight: 700; padding: 0 6px; font-family: var(--fonte-titulo); }
+  .linha-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .previa-img { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: var(--papel-2) center/cover; border: 1px dashed var(--linha); margin-bottom: 8px; display: grid; place-items: center; color: var(--tinta-2); font-size: .9rem; }
+  .calc { background: var(--papel); border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin-top: 4px; }
+  .abas { display: flex; gap: 6px; border-bottom: 1px solid var(--linha); padding: 0 22px; background: #fff; position: sticky; top: 66px; z-index: 2; }
+  .abas button { background: none; border: 0; padding: 12px 14px; font: 600 .95rem var(--fonte); cursor: pointer; color: var(--tinta-2); border-bottom: 3px solid transparent; }
+  .abas button.on { color: var(--verde); border-color: var(--verde); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-2); padding: 8px 8px; border-bottom: 1px solid var(--linha); }
+  td { padding: 10px 8px; border-bottom: 1px dashed var(--linha); vertical-align: top; }
+  td.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .tabela { overflow-x: auto; }
+  .lider { background: #fff8e1; }
+  .filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filtros button { border: 1.5px solid var(--linha); background: #fff; border-radius: 99px; padding: 6px 12px; font: 600 .85rem var(--fonte); cursor: pointer; }
+  .filtros button.on { border-color: var(--verde); background: var(--verde); color: #fff; }
+  .login { max-width: 400px; margin: 70px auto; }
+  @media (max-width: 640px) { .linha-rifa { grid-template-columns: 1fr; } .acoes { justify-content: flex-start; } .linha-3 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/admin.html"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span>Painel</a>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="app"><div class="carregando">Carregando…</div></main>
+
+<dialog id="dlg-rifa"><form id="form-rifa" method="dialog" novalidate>
+  <div class="dlg-topo"><h2 id="dlg-rifa-titulo">Nova rifa</h2><button type="button" class="fechar" data-fechar>×</button></div>
+  <div class="dlg-corpo">
+    <fieldset class="grupo"><legend>Textos</legend>
+      <div class="campo"><label for="f-titulo">Título do sorteio</label><input id="f-titulo" maxlength="120" required></div>
+      <div class="campo"><label for="f-subtitulo">Subtítulo / explicação</label><textarea id="f-subtitulo" placeholder="O que a pessoa ganha, como funciona o sorteio, regras principais…"></textarea></div>
+      <div class="campo"><label for="f-slug">Endereço da página</label><input id="f-slug" pattern="[a-z0-9-]+" required>
+        <div class="dica" id="f-slug-dica"></div></div>
+    </fieldset>
+    <fieldset class="grupo"><legend>Números e valores</legend>
+      <div class="linha-2">
+        <div class="campo"><label for="f-total">Quantidade de números</label><input id="f-total" type="number" min="10" max="1000000" required></div>
+        <div class="campo"><label for="f-valor">Valor de cada número (R$)</label><input id="f-valor" type="number" min="0.01" step="0.01" required></div>
+      </div>
+      <div class="linha-3">
+        <div class="campo"><label for="f-min">Compra mínima</label><input id="f-min" type="number" min="1" required></div>
+        <div class="campo"><label for="f-max">Compra máxima</label><input id="f-max" type="number" min="1" required></div>
+        <div class="campo"><label for="f-reserva">Reserva (min)</label><input id="f-reserva" type="number" min="30" max="1440" required></div>
+      </div>
+      <div class="calc" id="f-calc"></div>
+      <div class="campo" style="margin-top:12px"><label class="check"><input type="checkbox" id="f-zero"> Numeração começa em zero (ex.: 00000 a 49999)</label></div>
+    </fieldset>
+    <fieldset class="grupo"><legend>Imagem do prêmio</legend>
+      <div class="previa-img" id="f-previa">Sem imagem</div>
+      <div class="linha-2">
+        <div class="campo"><label for="f-arquivo">Enviar imagem</label><input id="f-arquivo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div class="campo"><label for="f-img">ou link da imagem</label><input id="f-img" type="url" placeholder="https://…"></div>
+      </div>
+    </fieldset>
+    <fieldset class="grupo"><legend>Sorteio e publicação</legend>
+      <div class="linha-2">
+        <div class="campo"><label for="f-status">Situação</label><select id="f-status">
+          <option value="rascunho">Rascunho (escondida)</option><option value="ativa">Ativa (vendendo)</option>
+          <option value="pausada">Pausada (visível, sem vender)</option><option value="encerrada">Encerrada</option></select></div>
+        <div class="campo"><label for="f-data">Data do sorteio</label><input id="f-data" type="date"></div>
+      </div>
+      <div class="campo"><label for="f-aut">Nº da autorização</label><input id="f-aut" maxlength="120" placeholder="Aparece na página da rifa"></div>
+      <label class="check"><input type="checkbox" id="f-ranking"> Mostrar “maiores compradores” na página (nome abreviado)</label>
+    </fieldset>
+  </div>
+  <div class="dlg-rodape"><button type="button" class="btn btn-claro" data-fechar>Cancelar</button><button class="btn btn-verde" id="salvar">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlg-det">
+  <div class="dlg-topo"><h2 id="det-titulo"></h2><button type="button" class="fechar" data-fechar>×</button></div>
+  <div class="abas"><button data-aba="ranking" class="on">Maiores compradores</button><button data-aba="pedidos">Pedidos</button><button data-aba="numero">Buscar número</button></div>
+  <div class="dlg-corpo" id="det-corpo"></div>
+</dialog>
+
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>
