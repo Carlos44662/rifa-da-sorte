@@ -85,7 +85,7 @@ export function criarHandler(deps: Deps) {
     const quantidade = Number(b.quantidade);
     const rifaId = String(b.rifa_id ?? "");
 
-    if (!UUID.test(rifaId)) return json({ erro: "Rifa inválida." }, 400);
+    if (!UUID.test(rifaId)) return json({ erro: "Campanha inválida." }, 400);
     if (nome.length < 3 || nome.length > 80 || !nome.includes(" ")) return json({ erro: "Informe seu nome completo." }, 400);
     if (!/^\d{10,11}$/.test(telefone)) return json({ erro: "Telefone inválido. Use DDD + número." }, 400);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ erro: "E-mail inválido." }, 400);

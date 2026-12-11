@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="topo"><div class="wrap">
-  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifas</span></a>
+  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifa da Sorte</span></a>
   <nav><a href="/meus-numeros.html">Meus números</a></nav>
 </div></header>
 <main>
@@ -34,10 +34,10 @@ function telaPago(p) {
   $("#conteudo").innerHTML = `<div class="cartao pix-caixa">
     <div class="sucesso-icone">${check}</div>
     <h1>Pagamento confirmado!</h1>
-    <p>Boa sorte! Estes são seus <b>${int(p.quantidade)}</b> números da rifa <b>${esc(p.rifa_titulo)}</b>:</p>
+    <p>Boa sorte! Estes são seus <b>${int(p.quantidade)}</b> números da campanha <b>${esc(p.rifa_titulo)}</b>:</p>
     <div class="numeros">${(p.numeros || []).map((n) => `<span class="num">${fmtNum(n, p.digitos)}</span>`).join("")}</div>
     <p class="dica">Você pode consultar de novo quando quiser em <a href="/meus-numeros.html">Meus números</a>, usando seu WhatsApp. Guarde também o link desta página.</p>
-    <a class="btn btn-claro" href="${linkRifa(p.rifa_slug)}">Voltar para a rifa</a>
+    <a class="btn btn-claro" href="${linkRifa(p.rifa_slug)}">Voltar para a campanha</a>
   </div>`;
 }
 

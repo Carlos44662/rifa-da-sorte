@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rifas</title>
+<title>Rifa da Sorte</title>
 <meta name="theme-color" content="#08472e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc23d'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%2308472e'%3E%23%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/css/style.css">
@@ -11,15 +11,15 @@
 </head>
 <body>
 <header class="topo"><div class="wrap">
-  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifas</span></a>
+  <a class="marca" href="/"><span class="marca-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span data-nome-site>Rifa da Sorte</span></a>
   <nav><a href="/meus-numeros.html">Meus números</a></nav>
 </div></header>
 <main>
 <section class="wrap hero-home">
   <h1>Concorra a prêmios com <em>um Pix</em>.</h1>
-  <p>Escolha a rifa, diga quantos números quer e pague na hora. Seus números aparecem assim que o pagamento cai.</p>
+  <p>Escolha a campanha, diga quantos números quer e pague na hora. Seus números aparecem assim que o pagamento cai.</p>
 </section>
-<section class="wrap"><div id="lista" class="grade-rifas"><div class="carregando">Carregando rifas…</div></div></section>
+<section class="wrap"><div id="lista" class="grade-rifas"><div class="carregando">Carregando campanhas…</div></div></section>
 </main>
 <footer class="rodape"><div class="wrap">
   <p><span data-nome-site></span> · Pagamentos processados pelo Mercado Pago via Pix</p>
@@ -47,8 +47,8 @@ try {
           ${r.data_sorteio ? `<div class="dica">Sorteio ${dataBR(r.data_sorteio)}</div>` : ""}
         </div>
       </div></a>`;
-  }).join("") : `<div class="vazio">Nenhuma rifa aberta no momento. Volte em breve!</div>`;
-} catch (e) { $("#lista").innerHTML = `<div class="vazio">Não foi possível carregar as rifas.</div>`; }
+  }).join("") : `<div class="vazio">Nenhuma campanha aberta no momento. Volte em breve!</div>`;
+} catch (e) { $("#lista").innerHTML = `<div class="vazio">Não foi possível carregar as campanhas.</div>`; }
 </script>
 </body>
 </html>
