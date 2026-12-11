@@ -26,14 +26,14 @@
   <p id="suporte"></p>
 </div></footer>
 <script type="module">
-import { api, brl, int, esc, $, dataBR, linkRifa, montarCabecalho } from "/js/app.js";
+import { api, brl, esc, $, dataBR, linkRifa, montarCabecalho } from "/js/app.js";
 montarCabecalho();
 const vazioSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>`;
 try {
   const rifas = await api.listarRifas();
   $("#lista").innerHTML = rifas.length ? rifas.map((r) => {
-    const pct = Math.min(100, (r.vendidos / r.total_numeros) * 100);
-    const selo = r.status === "ativa" ? (pct >= 80 ? "Últimos números" : "Aberta") : r.status === "pausada" ? "Pausada" : "Encerrada";
+    const pct = Math.min(100, Number(r.progresso) || 0);
+    const selo = r.sorteada ? "Sorteada" : r.status === "ativa" ? (pct >= 80 ? "Últimos números" : "Aberta") : r.status === "pausada" ? "Pausada" : "Encerrada";
     return `<a class="cartao bilhete" href="${linkRifa(r.slug)}">
       <div class="bilhete-img ${r.imagem_url ? "" : "vazia"}" ${r.imagem_url ? `style="background-image:url('${esc(r.imagem_url)}')"` : ""}>
         ${r.imagem_url ? "" : vazioSvg}<span class="selo ${r.status}">${selo}</span></div>
@@ -41,8 +41,7 @@ try {
       <div class="bilhete-corpo">
         <h3>${esc(r.titulo)}</h3>
         <p>${esc(r.subtitulo)}</p>
-        <div><div class="progresso"><span style="width:${pct}%"></span></div>
-          <div class="progresso-legenda"><span><b>${pct.toFixed(pct < 10 ? 1 : 0)}%</b> vendido</span><span>${int(r.total_numeros)} números</span></div></div>
+        <div class="progresso" title="Números vendidos"><span style="width:${pct}%"></span></div>
         <div class="bilhete-rodape">
           <div class="preco"><small>por número</small>${brl(r.valor_numero)}</div>
           ${r.data_sorteio ? `<div class="dica">Sorteio ${dataBR(r.data_sorteio)}</div>` : ""}

@@ -50,6 +50,14 @@
   .filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .filtros button { border: 1.5px solid var(--linha); background: #fff; border-radius: 99px; padding: 6px 12px; font: 600 .85rem var(--fonte); cursor: pointer; }
   .filtros button.on { border-color: var(--verde); background: var(--verde); color: #fff; }
+  .abas { overflow-x: auto; }
+  .abas button { white-space: nowrap; }
+  .premios-in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .premios-in input { text-align: center; font: 700 1.05rem var(--mono); padding: 12px 6px; }
+  .apuracao { border: 2px solid var(--verde); border-radius: 14px; padding: 16px; margin-top: 16px; }
+  .apuracao .num { font-size: 1.5rem; background: var(--ouro); }
+  .alerta { background: #fff1cc; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: .92rem; }
+  @media (max-width: 520px) { .premios-in { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .login { max-width: 400px; margin: 70px auto; }
   @media (max-width: 640px) { .linha-rifa { grid-template-columns: 1fr; } .acoes { justify-content: flex-start; } .linha-3 { grid-template-columns: 1fr 1fr; } }
 </style>
@@ -106,7 +114,7 @@
 
 <dialog id="dlg-det">
   <div class="dlg-topo"><h2 id="det-titulo"></h2><button type="button" class="fechar" data-fechar>×</button></div>
-  <div class="abas"><button data-aba="ranking" class="on">Maiores compradores</button><button data-aba="pedidos">Pedidos</button><button data-aba="numero">Buscar número</button></div>
+  <div class="abas"><button data-aba="ranking" class="on">Maiores compradores</button><button data-aba="pedidos">Pedidos</button><button data-aba="numero">Buscar número</button><button data-aba="apurar">Apurar sorteio</button></div>
   <div class="dlg-corpo" id="det-corpo"></div>
 </dialog>
 

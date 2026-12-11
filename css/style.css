@@ -109,6 +109,18 @@ textarea { min-height: 90px; resize: vertical; }
 .progresso > span { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--verde), var(--verde) 8px, #12804f 8px, #12804f 16px); border-radius: 99px; min-width: 6px; transition: width .6s; }
 .progresso-legenda { display: flex; justify-content: space-between; font-size: .85rem; color: var(--tinta-2); margin-top: 6px; }
 .progresso-legenda b { color: var(--tinta); }
+.progresso-titulo { font-size: .82rem; font-weight: 600; color: var(--tinta-2); margin-bottom: 6px; }
+
+/* resultado do sorteio */
+.resultado { border: 2px solid var(--verde); border-radius: 14px; overflow: hidden; margin: 4px 0 20px; }
+.resultado-topo { background: var(--verde); color: #fff; font-weight: 700; padding: 8px 14px; font-size: .9rem; }
+.resultado-corpo { display: flex; align-items: center; gap: 16px; padding: 16px 14px 8px; }
+.resultado-corpo b { font-family: var(--fonte-titulo); font-size: 1.3rem; }
+.num-grande { font-size: 1.6rem; padding: 8px 16px; background: var(--ouro); }
+.premios { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 14px 4px; }
+.premios span { font: 700 .85rem var(--mono); background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; padding: 4px 8px; }
+.premios small { font: 600 .7rem var(--fonte); color: var(--tinta-2); margin-right: 4px; }
+.resultado .regra { padding: 0 14px 12px; margin: 6px 0 0; }
 
 /* ---------- página da rifa ---------- */
 .rifa-layout { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-areas: "capa compra" "ranking compra"; gap: 0 28px; padding: 34px 0 60px; align-items: start; }

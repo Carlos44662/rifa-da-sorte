@@ -22,7 +22,7 @@
   <p id="suporte"></p>
 </div></footer>
 <script type="module">
-import { api, brl, int, esc, $, dataBR, slugRifa, linkPedido, mascaraTelefone, aviso, montarCabecalho } from "/js/app.js";
+import { api, brl, int, esc, $, dataBR, dataHoraBR, fmtNum, slugRifa, linkPedido, mascaraTelefone, aviso, montarCabecalho } from "/js/app.js";
 montarCabecalho();
 const slug = slugRifa();
 const r = slug ? await api.obterRifa(slug).catch(() => null) : null;
@@ -30,11 +30,20 @@ if (!r) {
   $("#conteudo").innerHTML = `<div class="vazio"><h2>Rifa não encontrada</h2><p><a href="/">Ver rifas abertas</a></p></div>`;
 } else {
   document.title = r.titulo;
-  const livres = r.total_numeros - r.vendidos - r.reservados;
-  const pct = Math.min(100, (r.vendidos / r.total_numeros) * 100);
-  const aberta = r.status === "ativa" && livres > 0;
-  const min = Math.min(r.compra_minima, Math.max(1, livres));
-  const max = Math.min(r.compra_maxima, Math.max(1, livres));
+  const pct = Math.min(100, Number(r.progresso) || 0);
+  const sorteada = r.resultado_numero !== null && r.resultado_numero !== undefined;
+  const aberta = r.status === "ativa" && !r.esgotada && !sorteada;
+  const min = r.compra_minima, max = r.compra_maxima;
+  const resultado = sorteada ? `<div class="resultado">
+      <div class="resultado-topo">Resultado do sorteio</div>
+      <div class="resultado-corpo">
+        <span class="num num-grande">${fmtNum(r.resultado_numero, r.digitos)}</span>
+        <div><b>${esc(r.resultado_ganhador || "")}</b>
+          <div class="dica">${r.resultado_extracao ? esc(r.resultado_extracao) + " · " : ""}Loteria Federal · apurado em ${dataHoraBR(r.apurado_em)}</div></div>
+      </div>
+      ${r.resultado_premios ? `<div class="premios">${r.resultado_premios.map((v, i) => `<span><small>${i + 1}º</small>${esc(v)}</span>`).join("")}</div>` : ""}
+      ${r.resultado_regra ? `<p class="dica regra">${esc(r.resultado_regra)}</p>` : ""}
+    </div>` : "";
   const atalhos = [...new Set([min, min * 2, min * 5, min * 10].map((n) => Math.min(n, max)))];
 
   $("#conteudo").innerHTML = `<div class="rifa-layout">
@@ -44,11 +53,12 @@ if (!r) {
         <div class="rifa-info">
           <h1>${esc(r.titulo)}</h1>
           <p class="rifa-sub">${esc(r.subtitulo)}</p>
+          ${resultado}
+          <div class="progresso-titulo">Números vendidos</div>
           <div class="progresso"><span style="width:${pct}%"></span></div>
-          <div class="progresso-legenda"><span><b>${int(r.vendidos)}</b> de ${int(r.total_numeros)} vendidos</span><span><b>${pct.toFixed(pct < 10 ? 1 : 0)}%</b></span></div>
           <div class="fatos">
             ${r.data_sorteio ? `<div class="fato"><b>Sorteio</b>${dataBR(r.data_sorteio)}</div>` : ""}
-            <div class="fato"><b>Compra mínima</b>${int(r.compra_minima)} números (${brl(r.compra_minima * r.valor_numero)})</div>
+            <div class="fato"><b>Compra mínima</b>${int(r.compra_minima)} número${r.compra_minima > 1 ? "s" : ""} (${brl(r.compra_minima * r.valor_numero)})</div>
             <div class="fato"><b>Números</b>aleatórios</div>
             ${r.autorizacao ? `<div class="fato"><b>Autorização</b>${esc(r.autorizacao)}</div>` : ""}
           </div>
@@ -56,7 +66,7 @@ if (!r) {
       </div>
     <div id="ranking"></div>
     <aside class="cartao compra">
-      <div class="compra-topo"><div class="preco"><small>cada número</small>${brl(r.valor_numero)}</div><b>${aberta ? "Compre agora" : r.status === "encerrada" ? "Encerrada" : livres <= 0 ? "Esgotada" : "Pausada"}</b></div>
+      <div class="compra-topo"><div class="preco"><small>cada número</small>${brl(r.valor_numero)}</div><b>${aberta ? "Compre agora" : sorteada ? "Sorteada" : r.status === "encerrada" ? "Encerrada" : r.esgotada ? "Esgotada" : "Pausada"}</b></div>
       <div class="cartao-corpo">
       ${aberta ? `
         <form id="form" novalidate>
@@ -72,7 +82,7 @@ if (!r) {
           <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
           <button class="btn btn-grande" id="pagar" type="submit">Gerar Pix</button>
           <div class="seguro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pix gerado pelo Mercado Pago · números reservados por ${r.minutos_reserva} min</div>
-        </form>` : `<p class="vazio" style="padding:20px 0">${r.status === "encerrada" ? "Esta rifa foi encerrada." : livres <= 0 ? "Todos os números foram vendidos ou estão reservados. Volte em alguns minutos: reservas não pagas são liberadas." : "As vendas estão pausadas no momento."}</p>`}
+        </form>` : `<p class="vazio" style="padding:20px 0">${sorteada ? "O sorteio já foi realizado. Confira o resultado nesta página." : r.status === "encerrada" ? "Esta rifa foi encerrada." : r.esgotada ? "Todos os números foram vendidos ou estão reservados. Volte em alguns minutos: reservas não pagas são liberadas." : "As vendas estão pausadas no momento."}</p>`}
       </div>
     </aside>
   </div>`;

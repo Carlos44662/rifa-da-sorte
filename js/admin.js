@@ -1,4 +1,4 @@
-import { api, brl, int, esc, $, fmtNum, dataHoraBR, telefoneFmt, linkRifa, aviso } from "/js/app.js";
+import { api, brl, int, esc, $, fmtNum, digitos, dataHoraBR, dataBR, telefoneFmt, linkRifa, aviso } from "/js/app.js";
 
 const app = $("#app");
 const STATUS = { rascunho: "Rascunho", ativa: "Ativa", pausada: "Pausada", encerrada: "Encerrada",
@@ -174,13 +174,79 @@ async function mostrarAba(aba) {
         e.preventDefault();
         const n = Number($("#b-num").value), d = await api.dono(rifaDet.id, n);
         $("#b-res").innerHTML = d ? `<div class="cartao cartao-corpo">
-            <div class="num" style="display:inline-block;margin-bottom:10px">${fmtNum(n, rifaDet.total_numeros)}</div>
+            <div class="num" style="display:inline-block;margin-bottom:10px">${fmtNum(n, digitos(rifaDet.total_numeros))}</div>
             <h3 style="margin:0">${esc(d.nome)} <span class="etq ${d.status}">${STATUS[d.status]}</span></h3>
             <p style="margin:6px 0 0">${telefoneFmt(d.telefone)} · ${esc(d.email)}<br><span class="dica">${d.pago_em ? "Pago em " + dataHoraBR(d.pago_em) : "Ainda não pago (reserva)"}</span></p></div>`
-          : `<div class="vazio" style="padding:20px">O número ${fmtNum(n, rifaDet.total_numeros)} não foi vendido.</div>`;
+          : `<div class="vazio" style="padding:20px">O número ${fmtNum(n, digitos(rifaDet.total_numeros))} não foi vendido.</div>`;
       };
     }
+    if (aba === "apurar") await abaApurar();
   } catch (err) { corpo.innerHTML = `<div class="vazio">${esc(err.message)}</div>`; }
+}
+
+// ---------------- apuração pela Loteria Federal ----------------
+async function abaApurar(refazer = false) {
+  const corpo = $("#det-corpo");
+  const r = await api.rifa(rifaDet.id);
+  const dg = digitos(r.total_numeros);
+  if (r.resultado_numero != null && !refazer) {
+    corpo.innerHTML = `<div class="apuracao"><div class="dica">Resultado publicado em ${dataHoraBR(r.apurado_em)}${r.resultado_extracao ? " · " + esc(r.resultado_extracao) : ""}</div>
+      <p style="margin:10px 0"><span class="num">${fmtNum(r.resultado_numero, dg)}</span></p>
+      <p class="dica">${esc(r.resultado_regra || "")}</p>
+      <p class="dica">Prêmios usados: ${(r.resultado_premios || []).map((p, i) => `${i + 1}º ${esc(p)}`).join(" · ")}</p>
+      <div class="acoes" style="justify-content:flex-start;margin-top:12px">
+        <button class="btn btn-verde btn-pequeno" id="ver-dono">Ver dados do ganhador</button>
+        <button class="btn btn-claro btn-pequeno" id="refazer">Refazer apuração</button></div>
+      <div id="dono-res" style="margin-top:12px"></div></div>`;
+    $("#refazer").onclick = () => abaApurar(true);
+    $("#ver-dono").onclick = async () => {
+      const d = await api.dono(r.id, r.resultado_numero);
+      $("#dono-res").innerHTML = d ? `<b>${esc(d.nome)}</b><br>${telefoneFmt(d.telefone)} · ${esc(d.email)}` : "Não encontrado.";
+    };
+    return;
+  }
+  if (r.status === "ativa") {
+    corpo.innerHTML = `<div class="alerta">As vendas desta rifa ainda estão abertas. Para apurar, primeiro pause as vendas: assim ninguém compra depois do resultado da Loteria Federal.</div>
+      <button class="btn btn-verde" id="pausar">Pausar vendas agora</button>`;
+    $("#pausar").onclick = async () => {
+      try { await api.salvarRifa({ id: r.id, status: "pausada" }); aviso("Vendas pausadas.", "ok"); rifaDet.status = "pausada"; abaApurar(); }
+      catch (err) { aviso(err.message); }
+    };
+    return;
+  }
+  corpo.innerHTML = `<form id="ap-form" novalidate>
+      <p class="dica" style="margin-top:0">Digite os 5 primeiros prêmios da Loteria Federal ${r.data_sorteio ? `do dia <b>${dataBR(r.data_sorteio)}</b>` : ""}, exatamente como aparecem no site da Caixa.</p>
+      <div class="campo"><label for="ap-ext">Extração (concurso e data)</label><input id="ap-ext" placeholder="Ex.: Concurso 6012 de 13/12/2026" maxlength="80"></div>
+      <label>Prêmios</label>
+      <div class="premios-in">${[1, 2, 3, 4, 5].map((i) => `<input id="ap-p${i}" inputmode="numeric" maxlength="7" placeholder="${i}º" aria-label="${i}º prêmio">`).join("")}</div>
+      <p class="dica">Regra: o número sorteado são os 5 dígitos do prêmio; se passar do total da rifa, desconta-se o total (resto da divisão). Se o número do 1º prêmio não foi vendido, vale o do 2º, depois 3º, 4º e 5º. Se nenhum foi vendido, vale o primeiro número vendido acima do 1º prêmio (ou, se não houver, o primeiro abaixo).</p>
+      <button class="btn btn-verde" id="ap-calc">Calcular resultado</button>
+    </form><div id="ap-res"></div>`;
+  const ler = () => [1, 2, 3, 4, 5].map((i) => $("#ap-p" + i).value.replace(/\D/g, ""));
+  $("#ap-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const premios = ler();
+    if (premios.some((p) => !/^\d{5,6}$/.test(p))) return aviso("Preencha os 5 prêmios com 5 dígitos cada.");
+    try {
+      const x = await api.apurar(r.id, premios, $("#ap-ext").value.trim(), false);
+      $("#ap-res").innerHTML = `<div class="apuracao">
+        <div class="dica">Prévia: ainda não foi publicado</div>
+        <p style="margin:10px 0"><span class="num">${fmtNum(x.numero, dg)}</span></p>
+        <h3 style="margin:0">${esc(x.nome)}</h3><p style="margin:4px 0">${telefoneFmt(x.telefone)} · ${esc(x.email)}</p>
+        <p class="dica">${esc(x.regra)}</p>
+        <button class="btn" id="ap-ok">Confirmar e publicar resultado</button>
+        <p class="dica">Ao confirmar, a rifa fica como Encerrada e o número sorteado e o nome abreviado do ganhador aparecem na página pública.</p></div>`;
+      $("#ap-ok").onclick = async (ev) => {
+        const b = ev.currentTarget;
+        if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "Clique de novo para confirmar"; return; }
+        b.disabled = true;
+        try {
+          await api.apurar(r.id, premios, $("#ap-ext").value.trim(), true);
+          aviso("Resultado publicado!", "ok"); rifaDet.status = "encerrada"; abaApurar(); telaPainel();
+        } catch (err) { aviso(err.message); b.disabled = false; }
+      };
+    } catch (err) { aviso(err.message); }
+  };
 }
 
 async function abaPedidos(filtro) {
@@ -198,7 +264,7 @@ async function abaPedidos(filtro) {
   corpo.querySelectorAll("[data-ver]").forEach((a) => (a.onclick = async (e) => {
     e.preventDefault(); const nums = await api.numerosPedido(a.dataset.ver);
     corpo.querySelector(`[data-nums="${a.dataset.ver}"]`).innerHTML = `<div class="numeros" style="justify-content:flex-start;max-height:160px">${
-      (nums || []).map((n) => `<span class="num">${fmtNum(n, rifaDet.total_numeros)}</span>`).join("")}</div>`;
+      (nums || []).map((n) => `<span class="num">${fmtNum(n, digitos(rifaDet.total_numeros))}</span>`).join("")}</div>`;
     a.remove();
   }));
 }

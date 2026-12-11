@@ -67,6 +67,8 @@ const apiReal = {
   },
   dono: async (rifaId, numero) => (await rpc("dono_do_numero", { p_rifa: rifaId, p_numero: numero }))?.[0] ?? null,
   numerosPedido: (id) => rpc("numeros_do_pedido", { p_pedido: id }),
+  apurar: async (rifaId, premios, extracao, confirmar) =>
+    (await rpc("apurar_sorteio", { p_rifa: rifaId, p_premios: premios, p_extracao: extracao, p_confirmar: confirmar }))?.[0] ?? null,
   async enviarImagem(arquivo) {
     const ext = (arquivo.name.split(".").pop() || "jpg").toLowerCase();
     const caminho = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -91,7 +93,7 @@ export const api = window.__RIFA_MOCK__ ?? apiReal;
 export const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const int = (v) => Number(v).toLocaleString("pt-BR");
 export const digitos = (total) => String(Math.max(0, total - 1)).length;
-export const fmtNum = (n, total) => String(n).padStart(digitos(total), "0");
+export const fmtNum = (n, digs) => String(n).padStart(digs || 1, "0");
 export const dataBR = (d) => d ? new Date(d + (String(d).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR") : "";
 export const dataHoraBR = (d) => d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

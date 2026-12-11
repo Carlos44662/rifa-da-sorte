@@ -35,7 +35,7 @@ function telaPago(p) {
     <div class="sucesso-icone">${check}</div>
     <h1>Pagamento confirmado!</h1>
     <p>Boa sorte! Estes são seus <b>${int(p.quantidade)}</b> números da rifa <b>${esc(p.rifa_titulo)}</b>:</p>
-    <div class="numeros">${(p.numeros || []).map((n) => `<span class="num">${fmtNum(n, p.total_numeros)}</span>`).join("")}</div>
+    <div class="numeros">${(p.numeros || []).map((n) => `<span class="num">${fmtNum(n, p.digitos)}</span>`).join("")}</div>
     <p class="dica">Você pode consultar de novo quando quiser em <a href="/meus-numeros.html">Meus números</a>, usando seu WhatsApp. Guarde também o link desta página.</p>
     <a class="btn btn-claro" href="${linkRifa(p.rifa_slug)}">Voltar para a rifa</a>
   </div>`;

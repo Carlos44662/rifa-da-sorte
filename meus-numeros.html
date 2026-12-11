@@ -44,7 +44,7 @@ $("#form").addEventListener("submit", async (e) => {
     $("#res").innerHTML = lista.length ? `<div class="cartao cartao-corpo">${lista.map((c) => `
       <div class="compra-item"><h3 style="margin:0"><a href="${linkRifa(c.rifa_slug)}">${esc(c.rifa_titulo)}</a></h3>
         <div class="dica">${int(c.numeros?.length || 0)} números · pago em ${dataHoraBR(c.pago_em)}</div>
-        <div class="numeros">${(c.numeros || []).map((n) => `<span class="num">${fmtNum(n, c.total_numeros)}</span>`).join("")}</div></div>`).join("")}</div>`
+        <div class="numeros">${(c.numeros || []).map((n) => `<span class="num">${fmtNum(n, c.digitos)}</span>`).join("")}</div></div>`).join("")}</div>`
       : `<div class="vazio">Nenhuma compra paga encontrada para este número.</div>`;
   } catch (err) { $("#res").innerHTML = ""; aviso(err.message); }
 });
